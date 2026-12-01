@@ -1,0 +1,41 @@
+---
+import Icon from "./Icon.astro";
+import FutureLink from "./FutureLink.astro";
+import { mainPhone, viber } from "../data/clinic";
+import { asset } from "../lib/paths";
+
+const nav = [
+  { href: "#directions", label: "Напрями" },
+  { href: "#diagnostyka", label: "Діагностика" },
+  { href: "#cycle", label: "Хірургія і стаціонар" },
+  { href: "#prices", label: "Ціни" },
+  { href: "#about", label: "Про клініку" },
+  { href: "#visit", label: "Контакти" },
+];
+---
+<header class="site-header" data-header data-rec="W-R002,W-R004">
+  <div class="container site-header__bar">
+    <a class="site-header__logo" href="#top" aria-label="Mediland, медичний центр: на початок сторінки">
+      <img src={asset("/img/mediland-logo.png")} width="300" height="76" alt=""  />
+    </a>
+    <nav class="site-nav" id="site-nav" aria-label="Головне меню" data-nav>
+      <ul class="site-nav__list">
+        {nav.map((item) => <li><a class="site-nav__link" href={item.href}>{item.label}</a></li>)}
+      </ul>
+      <div class="site-nav__extra">
+        <a class="btn btn--primary btn--block" href={mainPhone.tel}><Icon name="phone" /><span>Записатися — {mainPhone.display}</span></a>
+        <a class="btn btn--ghost btn--block" href={viber.href}><Icon name="chat" /><span>Написати у Viber</span></a>
+        <p class="site-nav__lang">Мова: українська. <FutureLink>RU / EN</FutureLink></p>
+      </div>
+    </nav>
+    <div class="site-header__actions">
+      <a class="site-header__phone" href={mainPhone.tel}>{mainPhone.display}</a>
+      <a class="btn btn--primary site-header__cta" href={mainPhone.tel}><Icon name="phone" /><span>Записатися</span></a>
+      <a class="icon-btn site-header__call" href={mainPhone.tel} aria-label={`Зателефонувати ${mainPhone.full}`}><Icon name="phone" size={22} /></a>
+      <button class="icon-btn site-header__burger" type="button" aria-expanded="false" aria-controls="site-nav" data-burger>
+        <Icon name="menu" size={24} class="icon-open" /><Icon name="close" size={24} class="icon-close" />
+        <span class="visually-hidden">Меню</span>
+      </button>
+    </div>
+  </div>
+</header>

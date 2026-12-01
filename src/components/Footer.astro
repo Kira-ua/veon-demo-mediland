@@ -1,0 +1,32 @@
+---
+import FutureLink from "./FutureLink.astro";
+import Icon from "./Icon.astro";
+import { socials, licence, legalName, mainPhone, address } from "../data/clinic";
+const icons = { Instagram: "instagram", Facebook: "facebook", YouTube: "youtube" } as const;
+const year = new Date().getFullYear();
+---
+<footer class="site-footer">
+  <div class="container site-footer__grid">
+    <div class="site-footer__brand">
+      <p class="site-footer__name">Медичний центр «Mediland»</p>
+      <p>{address.short}, {address.city}<br /><a href={mainPhone.tel}>{mainPhone.full}</a></p>
+      <ul class="site-footer__social" aria-label="Mediland у соцмережах" data-rec="S-R006">
+        {socials.map((s) => (
+          <li><a href={s.href} rel="noopener" target="_blank"><Icon name={icons[s.name as keyof typeof icons]} size={22} /><span>{s.name}</span></a></li>
+        ))}
+      </ul>
+    </div>
+    <ul class="site-footer__future" aria-label="Інші розділи">
+      <li><FutureLink class="future-link--night">MedilandProfi</FutureLink></li>
+      <li><FutureLink class="future-link--night">Клінічні дослідження</FutureLink></li>
+      <li><FutureLink class="future-link--night">Вакансії</FutureLink></li>
+      <li><FutureLink class="future-link--night">Політика конфіденційності</FutureLink></li>
+      <li><FutureLink class="future-link--night">RU / EN</FutureLink></li>
+    </ul>
+    <div class="site-footer__legal">
+      <p>Матеріали на сайті мають інформаційний характер і не є медичними рекомендаціями. Діагноз і метод лікування визначає ваш лікар.</p>
+      <p>{licence}, {legalName}</p>
+      <p>© {year} Mediland</p>
+    </div>
+  </div>
+</footer>

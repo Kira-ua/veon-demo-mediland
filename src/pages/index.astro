@@ -1,0 +1,356 @@
+---
+import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import CallBar from "../components/CallBar.astro";
+import DobaScale from "../components/DobaScale.astro";
+import FutureLink from "../components/FutureLink.astro";
+import Icon from "../components/Icon.astro";
+import { asset } from "../lib/paths";
+import {
+  mainPhone, viber, email, otherPhones, address, routes, directions, checkups, licence, legalName, socials, hours,
+} from "../data/clinic";
+
+const title = "Багатопрофільна клініка в Києві, м. Лук'янівська — Mediland";
+const description = "Поліклініка для дорослих і дітей, діагностика, хірургія, реанімація та цілодобовий стаціонар в одній будівлі. Запис: +38 (044) 355-55-31.";
+
+// Hero picture: wide panorama from 48em, the sign crop (4:3) on phones.
+const wide = [600, 880, 1180];
+const sign = [390, 560, 780];
+const set = (name: string, widths: number[], ext: string) => widths.map((w) => `${asset(`/img/${name}-${w}.${ext}`)} ${w}w`).join(", ");
+const wideSizes = "(min-width: 1296px) 1232px, calc(100vw - 4rem)";
+const signSizes = "calc(100vw - 2.5rem)";
+
+// Directions index grouped by first letter; «Чек-апи» closes it under Ч.
+const allDirections = [...directions, checkups];
+const groups = allDirections.reduce<Record<string, string[]>>((acc, name) => {
+  const letter = name[0];
+  (acc[letter] ||= []).push(name);
+  return acc;
+}, {});
+let shown = 0;
+const groupList = Object.entries(groups).map(([letter, items]) => {
+  const start = shown;
+  shown += items.length;
+  return { letter, items, start };
+});
+
+const prices = [
+  {
+    group: "Амбулаторно",
+    rows: [
+      { name: "Консультація гінеколога, первинна", value: "1 200", from: false },
+      { name: "Медичний огляд", value: "600", from: false },
+    ],
+  },
+  {
+    group: "Хірургія",
+    rows: [
+      { name: "Цистоскопія", value: "6 600", from: true },
+      { name: "Гістеректомія лапароскопічна", value: "42 400", from: true },
+    ],
+  },
+];
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "MedicalClinic",
+      "@id": "#clinic",
+      name: "Медичний центр «Mediland»",
+      alternateName: "Mediland",
+      description,
+      foundingDate: "2000",
+      telephone: mainPhone.full,
+      email: email.display,
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: address.street,
+        addressLocality: "Київ",
+        addressCountry: "UA",
+      },
+      openingHoursSpecification: [
+        { "@type": "OpeningHoursSpecification", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], opens: "09:00", closes: "18:00" },
+        { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "09:00", closes: "16:00" },
+      ],
+      contactPoint: {
+        "@type": "ContactPoint",
+        contactType: "контакт-центр",
+        telephone: mainPhone.full,
+        availableLanguage: ["uk"],
+        hoursAvailable: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"],
+          opens: "08:00",
+          closes: "20:00",
+        },
+      },
+      medicalSpecialty: [
+        "Dermatology", "Endocrine", "Gastroenterologic", "Gynecologic", "Infectious", "Cardiovascular", "Neurologic",
+        "Oncologic", "Otolaryngologic", "Pediatric", "Pulmonary", "Rheumatologic", "Urologic", "Surgical", "PlasticSurgery",
+        "Emergency", "DiagnosticImaging", "LaboratoryScience",
+      ],
+      sameAs: socials.map((s) => s.href),
+    },
+    {
+      "@type": "WebSite",
+      "@id": "#website",
+      name: "Mediland",
+      inLanguage: "uk",
+      publisher: { "@id": "#clinic" },
+    },
+  ],
+};
+---
+<Base
+  lang="uk"
+  title={title}
+  description={description}
+  ogImage="/img/og-mediland.jpg"
+  ogImageAlt="Фасад медичного центру Mediland на вулиці Ростиславській, 11-Б"
+  rec="W-R022,W-R030,W-R031"
+>
+  <Fragment slot="head">
+    <link rel="preload" as="image" type="image/avif" imagesrcset={set("facade-sign", sign, "avif")} imagesizes={signSizes} media="(max-width: 47.99em)" fetchpriority="high" data-rec="W-R026" />
+    <link rel="preload" as="image" type="image/avif" imagesrcset={set("facade-wide", wide, "avif")} imagesizes={wideSizes} media="(min-width: 48em)" fetchpriority="high" data-rec="W-R026" />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} data-rec="W-R017" />
+  </Fragment>
+  <Header slot="header" />
+
+  <Section id="hero" class="hero" rec="W-R001">
+    <div class="container hero__grid">
+      <h1 class="hero__title" data-rec="W-R018"><span class="hero__title-lead">Багатопрофільна клініка в Києві:</span>{" "}<span class="hero__title-main">від консультації до операції та цілодобового стаціонару — в одній будівлі</span></h1>
+      <p class="hero__lede">Поліклініка для дорослих і дітей, діагностика, хірургія та реанімація за однією адресою біля метро Лук'янівська.</p>
+      <div class="hero__actions" data-rec="W-R002,MA-R001">
+        <a class="btn btn--primary btn--large" href={mainPhone.tel}><Icon name="phone" /><span>Записатися — {mainPhone.display}</span></a>
+        <a class="btn btn--ghost btn--large" href={viber.href}><Icon name="chat" /><span>Viber</span></a>
+      </div>
+    </div>
+    <div class="container hero__visual">
+      <picture class="hero__photo" data-rec="W-R026,W-R027">
+        <source type="image/avif" media="(max-width: 47.99em)" srcset={set("facade-sign", sign, "avif")} sizes={signSizes} width="780" height="585" />
+        <source type="image/webp" media="(max-width: 47.99em)" srcset={set("facade-sign", sign, "webp")} sizes={signSizes} width="780" height="585" />
+        <source type="image/avif" srcset={set("facade-wide", wide, "avif")} sizes={wideSizes} width="1180" height="430" />
+        <source type="image/webp" srcset={set("facade-wide", wide, "webp")} sizes={wideSizes} width="1180" height="430" />
+        <img src={asset("/img/facade-wide-1180.webp")} width="1180" height="430" alt="Фасад медичного центру Mediland: синій хрест і напис mediland над входом" fetchpriority="high" decoding="async" />
+      </picture>
+      <div class="hero__below">
+        <div class="hero__doba"><DobaScale variant="hero" /></div>
+        <p class="hero__address">
+          <Icon name="pin" />
+          <span>{address.short}, {address.city}<br />{address.metro}<br /><a href={address.map} rel="noopener" target="_blank">Маршрут на карті</a></span>
+        </p>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="routes" class="routes" rec="W-R005">
+    <div class="container">
+      <div class="section-head">
+        <h2>З чим ви звертаєтесь</h2>
+        <p>Оберіть задачу, і ми покажемо, що для неї є в клініці. Записує контакт-центр.</p>
+      </div>
+      <div class="routes__list" data-routes>
+        {routes.map((r, i) => (
+          <div class="route" id={r.id}>
+            <h3 class="route__title">
+              <button type="button" class="route__toggle" id={`route-btn-${r.id}`} aria-expanded={i === 0 ? "true" : "false"} aria-controls={`route-panel-${r.id}`} data-route>
+                {r.title}
+              </button>
+            </h3>
+            <div class="route__panel" id={`route-panel-${r.id}`} role="region" aria-labelledby={`route-btn-${r.id}`} data-route-panel>
+              <p class="route__lead">{r.lead}</p>
+              <ul class="route__items">{r.items.map((it) => <li>{it}</li>)}</ul>
+              {r.note && <p class="route__note" data-rec="W-R012">{r.note}</p>}
+              <div class="route__actions">
+                {r.viberFirst ? (
+                  <>
+                    <a class="btn btn--primary" href={viber.href}><Icon name="chat" /><span>Написати у Viber</span></a>
+                    <a class="btn btn--ghost" href={mainPhone.tel}><Icon name="phone" /><span>{mainPhone.display}</span></a>
+                  </>
+                ) : (
+                  <a class="btn btn--primary" href={mainPhone.tel}><Icon name="phone" /><span>Зателефонувати</span></a>
+                )}
+                <FutureLink class="route__more">{r.future}</FutureLink>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
+  </Section>
+
+  <Section id="cycle" class="cycle" rec="W-R009,W-R006">
+    <div class="cycle__day">
+      <div class="container">
+        <div class="section-head section-head--wide">
+          <h2>Повний цикл в одній будівлі</h2>
+          <p>Від першої консультації до палати після операції пацієнт не змінює адресу.</p>
+        </div>
+        <ol class="stations">
+          <li class="station">
+            <h3 class="station__name">Поліклініка</h3>
+            <p class="station__text">Консультації спеціалістів для дорослих і дітей, терапія та сімейна медицина, педіатрія.</p>
+          </li>
+          <li class="station station--photo">
+            <h3 class="station__name">Центр діагностики</h3>
+            <p class="station__text">МРТ, КТ, УЗД, рентген, ендоскопія і лабораторія: результати потрапляють до лікаря в тій самій будівлі.</p>
+            <picture class="station__photo">
+              <source type="image/avif" srcset={asset("/img/diagnostics-262.avif")} />
+              <img src={asset("/img/diagnostics-262.webp")} width="262" height="222" loading="lazy" decoding="async" alt="Лікарка проводить УЗД пацієнтці" />
+            </picture>
+          </li>
+          <li class="station station--photo">
+            <h3 class="station__name">Операційні</h3>
+            <p class="station__text">Лазерна та ендоскопічна хірургія, з якої клініка починалась.</p>
+            <picture class="station__photo">
+              <source type="image/avif" srcset={asset("/img/surgery-262.avif")} />
+              <img src={asset("/img/surgery-262.webp")} width="262" height="222" loading="lazy" decoding="async" alt="Хірургічна бригада готується до операції" />
+            </picture>
+          </li>
+        </ol>
+      </div>
+    </div>
+    <div class="cycle__night" data-night>
+      <div class="container">
+        <p class="cycle__switch"><span class="cycle__switch-mark" aria-hidden="true"></span>Далі все працює цілодобово</p>
+        <ol class="stations stations--night" start="4">
+          <li class="station station--night">
+            <h3 class="station__name">Реанімація та інтенсивна терапія</h3>
+            <p class="station__text">У тій самій будівлі, що й операційні.</p>
+          </li>
+          <li class="station station--night">
+            <h3 class="station__name">Хірургічний, денний і дитячий стаціонар</h3>
+            <p class="station__text">Стаціонар і невідкладна допомога працюють і вночі, і у вихідні.</p>
+          </li>
+        </ol>
+        <div class="cycle__cta">
+          <a class="btn btn--light btn--large" href={mainPhone.tel}><Icon name="phone" /><span>Записатися на консультацію</span></a>
+          <FutureLink class="future-link--night">Хірургія і стаціонар</FutureLink>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="directions" class="directions" rec="W-R005">
+    <div class="container directions__grid">
+      <div class="section-head directions__head">
+        <h2>Напрями</h2>
+        <p>22 напрями для дорослих і дітей та чек-апи. Не знаєте, до кого йти? Контакт-центр підкаже лікаря.</p>
+        <a class="text-link" href={mainPhone.tel}>{mainPhone.full}</a>
+      </div>
+      <div class="index" data-index>
+        <div class="index__cols" id="index-list">
+          {groupList.map((g) => (
+            <div class:list={["index__group", { "index__group--more": g.start >= 8 }]}>
+              <span class="index__letter" aria-hidden="true">{g.letter}</span>
+              <ul class="index__items">
+                {g.items.map((name) => <li><FutureLink class="index__link">{name}</FutureLink></li>)}
+              </ul>
+            </div>
+          ))}
+        </div>
+        <button type="button" class="btn btn--ghost index__toggle" aria-expanded="false" aria-controls="index-list" data-index-toggle hidden>Усі напрями (22)</button>
+      </div>
+    </div>
+  </Section>
+
+  <Section id="prices" class="prices" rec="W-R007">
+    <div class="container">
+      <div class="prices__head">
+        <h2>Ціни</h2>
+        <p class="prices__note">Ціни оновлюються, тому точну вартість уточнюйте в контакт-центрі.</p>
+      </div>
+      <div class="prices__groups">
+        {prices.map((g) => (
+          <div class="price-group">
+            <h3 class="price-group__name">{g.group}</h3>
+            <dl class="price-list">
+              {g.rows.map((r) => (
+                <div class="price">
+                  <dt class="price__name">{r.name}</dt>
+                  <dd class="price__value">{r.from && <span class="price__from">від </span>}{r.value}<span class="price__unit"> грн</span></dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        ))}
+      </div>
+      <p class="prices__plastic">Пластична хірургія: ціни в євро, оплата в гривнях за курсом НБУ.</p>
+      <div class="offer">
+        <p class="offer__text"><strong class="offer__figure">−30%</strong> для військових ЗСУ і <strong class="offer__figure">−20%</strong> для ВПО</p>
+        <a class="btn btn--primary" href={mainPhone.tel}><Icon name="phone" /><span>Уточнити умови</span></a>
+      </div>
+      <ul class="prices__more">
+        <li><FutureLink>Повний прайс</FutureLink></li>
+        <li><FutureLink>Чек-апи</FutureLink></li>
+        <li><FutureLink>Акції</FutureLink></li>
+      </ul>
+    </div>
+  </Section>
+
+  <Section id="about" class="about" rec="W-R006">
+    <div class="container about__grid">
+      <h2 class="about__title">Про клініку</h2>
+      <p class="about__year"><span class="about__figure">2000</span><span class="about__since">рік заснування</span></p>
+      <p class="about__story">Починали як центр лазерних і ендоскопічних методів лікування. Сьогодні це багатопрофільна клініка, де діагностика, операція і стаціонар під одним дахом.</p>
+      <dl class="about__facts">
+        <div><dt>Ліцензія</dt><dd>{licence.replace("Ліцензія ", "")}, {legalName}</dd></div>
+        <div><dt>Лікарі</dt><dd>У команді доктори й кандидати медичних наук, лікарі вищої категорії</dd></div>
+        <div><dt>Генеральний директор</dt><dd>Міщенко Михайло Володимирович, проктолог-хірург</dd></div>
+      </dl>
+      <ul class="about__more">
+        <li><FutureLink>Лікарі</FutureLink></li>
+        <li><FutureLink>Про клініку докладно</FutureLink></li>
+      </ul>
+    </div>
+  </Section>
+
+  <Section id="visit" class="visit" rec="W-R016,W-R002">
+    <div class="container visit__grid">
+      <div class="visit__call">
+        <h2>Як нас знайти і записатися</h2>
+        <p class="visit__label">Контакт-центр, {hours.contactCenter.label}</p>
+        <a class="visit__phone" href={mainPhone.tel}>{mainPhone.full}</a>
+        <div class="visit__actions">
+          <a class="btn btn--primary btn--large" href={mainPhone.tel}><Icon name="phone" /><span>Зателефонувати</span></a>
+          <a class="btn btn--ghost btn--large" href={viber.href}><Icon name="chat" /><span>Написати у Viber</span></a>
+        </div>
+        <p class="visit__mail"><Icon name="mail" /><a class="text-link" href={email.href}>{email.display}</a></p>
+        <h3 class="visit__subhead">Інші номери клініки</h3>
+        <ul class="visit__phones">
+          {otherPhones.map((p) => (
+            <li>
+              {p.tel ? <a class="text-link" href={p.tel}>{p.display}</a> : <span class="visit__short">{p.display}</span>}
+              {p.note && <span class="visit__note">{p.note}</span>}
+            </li>
+          ))}
+        </ul>
+      </div>
+      <div class="visit__place">
+        <h3 class="visit__subhead">Адреса</h3>
+        <p class="visit__address">{address.street}, {address.city}<br />{address.metro}</p>
+        <a class="btn btn--ghost" href={address.map} rel="noopener" target="_blank"><Icon name="pin" /><span>Маршрут на карті</span></a>
+        <h3 class="visit__subhead">Години роботи</h3>
+        <DobaScale variant="full" />
+        <table class="week">
+          <caption class="visually-hidden">Години роботи за днями тижня</caption>
+          <thead>
+            <tr><th scope="col">День</th><th scope="col">Контакт-центр</th><th scope="col">Поліклініка</th><th scope="col">Стаціонар</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row">Пн–пт</th><td>08:00–20:00</td><td>9:00–18:00</td><td class="week__24">цілодобово</td></tr>
+            <tr><th scope="row">Сб</th><td>08:00–20:00</td><td>9:00–16:00</td><td class="week__24">цілодобово</td></tr>
+            <tr><th scope="row">Нд</th><td>08:00–20:00</td><td>вихідний</td><td class="week__24">цілодобово</td></tr>
+          </tbody>
+        </table>
+        <p class="visit__diag" data-rec="W-R012">Графік центру діагностики уточнюйте в контакт-центрі.</p>
+      </div>
+    </div>
+  </Section>
+
+  <Footer slot="footer" />
+  <CallBar slot="footer" />
+</Base>

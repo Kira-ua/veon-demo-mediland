@@ -1,0 +1,9 @@
+---
+// Phones only: the one floating element (W-R004, W-R008). Shown once the first screen is scrolled away.
+import Icon from "./Icon.astro";
+import { mainPhone, viber } from "../data/clinic";
+---
+<div class="callbar" data-callbar data-rec="W-R004,W-R008">
+  <a class="callbar__link" href={mainPhone.tel}><Icon name="phone" /><span>Зателефонувати</span></a>
+  <a class="callbar__link" href={viber.href}><Icon name="chat" /><span>Viber</span></a>
+</div>

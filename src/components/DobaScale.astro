@@ -1,0 +1,32 @@
+---
+// «Доба»: the 24-hour scale built only from the clinic hours (C-006). The «now» mark and the status sentence
+// are set by src/scripts/main.ts in Europe/Kyiv time; without scripts the scale shows the hours as text.
+import { hours } from "../data/clinic";
+interface Props { variant?: "hero" | "full"; id?: string; }
+const { variant = "hero", id } = Astro.props;
+const ticks = [0, 6, 12, 18, 24];
+const pad = (h: number) => `${String(h).padStart(2, "0")}:00`;
+---
+<div class:list={["doba", `doba--${variant}`]} data-doba id={id}>
+  <p class="doba__status" data-doba-status>
+    Контакт-центр щодня 08:00–20:00. Стаціонар і невідкладна допомога працюють цілодобово.
+  </p>
+  <ul class="doba__lanes" aria-label="Години роботи протягом доби">
+    <li class="doba__lane">
+      <span class="doba__name">Контакт-центр <span class="doba__hours">{hours.contactCenter.label}</span></span>
+      <span class="doba__track" aria-hidden="true"><span class="doba__bar" style={`--from:${hours.contactCenter.from};--to:${hours.contactCenter.to}`}></span></span>
+    </li>
+    <li class="doba__lane">
+      <span class="doba__name">Поліклініка <span class="doba__hours">{hours.polyclinic.label}</span></span>
+      <span class="doba__track" aria-hidden="true"><span class="doba__bar" data-doba-polyclinic style={`--from:${hours.polyclinic.weekdays.from};--to:${hours.polyclinic.weekdays.to}`}></span></span>
+    </li>
+    <li class="doba__lane doba__lane--24">
+      <span class="doba__name">Стаціонар і невідкладна допомога <span class="doba__hours">{hours.inpatient.label}</span></span>
+      <span class="doba__track" aria-hidden="true"><span class="doba__bar" style={`--from:${hours.inpatient.from};--to:${hours.inpatient.to}`}></span></span>
+    </li>
+    <li class="doba__axis" aria-hidden="true">
+      {ticks.map((t) => <span style={`--at:${t}`}>{pad(t)}</span>)}
+    </li>
+    <li class="doba__now" aria-hidden="true" data-doba-now><span class="doba__now-time" data-doba-time></span></li>
+  </ul>
+</div>
